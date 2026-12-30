@@ -8,25 +8,13 @@ export default function Home() {
   const [showGallery, setShowGallery] = useState(false);
 
   const userImages = [
-    '/1.jpeg',
-    '/2.jpeg',
-    '/3.jpeg',
-    '/4.jpeg',
-    '/5.jpeg',
-    '/6.jpeg',
-    '/7.jpeg',
-    '/8.jpeg',
-    '/9.jpeg',
-    '/10.jpeg',
-    '/11.jpeg',
-    '/12.jpeg',
-    '/13.jpeg',
-    '/14.jpeg',
-    '/15.jpeg',
+    '/IMG_20251019_081643.jpg',
+    '/isan.jpg',
+    // Tambah foto lainnya di sini sampai 15 file (sesuaikan nama & huruf besar/kecil ekstensinya)
   ];
 
   return (
-    <main className="w-screen h-screen bg-[#060010]">
+    <main className="w-screen h-screen bg-[#060010] overflow-hidden">
       {!showGallery ? (
         <InteractionFlow onFlowComplete={() => setShowGallery(true)} />
       ) : (

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Heart, X, Circle, Sparkles } from 'lucide-react';
+import { Heart, X, Circle } from 'lucide-react';
 
 // --- Background Particles ---
 const BackgroundHearts = () => {
@@ -13,13 +13,13 @@ const BackgroundHearts = () => {
 
     return (
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            {[...Array(10)].map((_, i) => ( // Reduced to 10 for better performance
+            {[...Array(10)].map((_, i) => (
                 <motion.div
                     key={i}
                     initial={{
                         opacity: 0,
                         y: '110vh',
-                        x: `${(i * 10) + Math.random() * 5}%`, // More deterministic distribution
+                        x: `${(i * 10) + Math.random() * 5}%`,
                         scale: 0.5
                     }}
                     animate={{
@@ -125,11 +125,13 @@ const LoveModeStep = ({ onComplete }: { onComplete: () => void }) => {
 };
 
 // --- Step 2: Tic-Tac-Toe ---
+const INITIAL_MESSAGE = "Main game bentar yuk...";
+
 const TicTacToeStep = ({ onComplete }: { onComplete: () => void }) => {
     const [board, setBoard] = useState(Array(9).fill(null));
     const [isUserTurn, setIsUserTurn] = useState(true);
     const [winner, setWinner] = useState<string | null>(null);
-    const [message, setMessage] = useState("Let's play a little game...");
+    const [message, setMessage] = useState(INITIAL_MESSAGE);
 
     const checkWinner = useCallback((squares: (string | null)[]) => {
         const lines = [
@@ -185,15 +187,18 @@ const TicTacToeStep = ({ onComplete }: { onComplete: () => void }) => {
 
     useEffect(() => {
         if (winner === 'X') {
-            setMessage("Kamu Memenangkan");
-            setTimeout(() => onComplete(), 3500); // Increased timeout to wait for staggered animation
+            setMessage("Yeay, Kamu Menang!");
+            const timer = setTimeout(() => onComplete(), 3500);
+            return () => clearTimeout(timer);
         } else if (winner === 'O' || winner === 'draw') {
-            setMessage(winner === 'draw' ? "Seri! Coba lagi yaa ❤️" : "Hampir! Sekali lagi...");
-            setTimeout(() => {
+            setMessage(winner === 'draw' ? "Kita seri nih, ulang sekali lagi" : "Hampir nih, coba lagi yuk");
+            const timer = setTimeout(() => {
                 setBoard(Array(9).fill(null));
                 setWinner(null);
                 setIsUserTurn(true);
+                setMessage(INITIAL_MESSAGE);
             }, 1500);
+            return () => clearTimeout(timer);
         }
     }, [winner, onComplete]);
 
@@ -202,17 +207,18 @@ const TicTacToeStep = ({ onComplete }: { onComplete: () => void }) => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9 }}
-            className="flex flex-col items-center justify-center space-y-10 relative z-10"
+            className="flex flex-col items-center justify-center gap-5 sm:gap-6 px-4 py-6 w-full max-w-md relative z-10"
         >
-            <h2 className="text-4xl font-playfair text-white text-center drop-shadow-lg max-w-xs whitespace-pre-line leading-tight">
-                {winner === 'X' ? "Kamu Memenangkan" : message}
+            <h2 className="text-3xl sm:text-4xl font-playfair text-white text-center drop-shadow-lg max-w-sm leading-tight">
+                {winner === 'X' ? "Yeay, Kamu Menang!" : message}
             </h2>
-            <div className="grid grid-cols-3 gap-3 p-4 bg-white/5 backdrop-blur-md rounded-3xl border border-white/10 shadow-2xl">
+
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-3 p-3 sm:p-4 bg-white/5 backdrop-blur-md rounded-3xl border border-white/10 shadow-2xl">
                 {board.map((square, i) => (
                     <button
                         key={i}
                         onClick={() => handleSquareClick(i)}
-                        className="w-20 h-20 sm:w-24 sm:h-24 bg-white/10 rounded-2xl flex items-center justify-center border border-white/10 hover:bg-white/20 transition-all duration-300 group"
+                        className="w-[76px] h-[76px] sm:w-20 sm:h-20 bg-white/10 rounded-2xl flex items-center justify-center border border-white/10 hover:bg-white/20 transition-all duration-300 group"
                     >
                         <AnimatePresence mode="wait">
                             {square === 'X' ? (
@@ -223,13 +229,13 @@ const TicTacToeStep = ({ onComplete }: { onComplete: () => void }) => {
                                     transition={winner === 'X' ? { delay: i * 0.15, type: 'spring' } : {}}
                                 >
                                     {winner === 'X' ?
-                                        <Heart className="w-12 h-12 text-red-500 fill-red-500 filter drop-shadow-[0_0_10px_rgba(239,68,68,0.8)]" /> :
-                                        <X className="w-12 h-12 text-white/80" />
+                                        <Heart className="w-10 h-10 sm:w-11 sm:h-11 text-red-500 fill-red-500 filter drop-shadow-[0_0_10px_rgba(239,68,68,0.8)]" /> :
+                                        <X className="w-10 h-10 sm:w-11 sm:h-11 text-white/80" />
                                     }
                                 </motion.div>
                             ) : square === 'O' ? (
                                 <motion.div key="o" initial={{ scale: 0 }} animate={{ scale: 1 }}>
-                                    <Circle className="w-12 h-12 text-pink-300 opacity-50" />
+                                    <Circle className="w-10 h-10 sm:w-11 sm:h-11 text-pink-300 opacity-50" />
                                 </motion.div>
                             ) : null}
                         </AnimatePresence>
@@ -237,17 +243,19 @@ const TicTacToeStep = ({ onComplete }: { onComplete: () => void }) => {
                 ))}
             </div>
 
-            <AnimatePresence>
-                {winner === 'X' && (
-                    <motion.h2
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="text-4xl font-playfair text-white text-center drop-shadow-lg mt-4"
-                    >
-                        Hatiku
-                    </motion.h2>
-                )}
-            </AnimatePresence>
+            <div className="min-h-[2.75rem] flex items-center justify-center">
+                <AnimatePresence>
+                    {winner === 'X' && (
+                        <motion.h2
+                            initial={{ opacity: 0, y: -8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="text-2xl sm:text-3xl font-playfair text-white text-center drop-shadow-lg"
+                        >
+                            Siap lihat selanjutnya?
+                        </motion.h2>
+                    )}
+                </AnimatePresence>
+            </div>
         </motion.div>
     );
 };
@@ -257,20 +265,17 @@ const LoveMeterStep = ({ onComplete }: { onComplete: () => void }) => {
     const [progress, setProgress] = useState(0);
 
     useEffect(() => {
+        if (progress >= 100) {
+            const doneTimer = setTimeout(() => onComplete(), 1500);
+            return () => clearTimeout(doneTimer);
+        }
         const interval = setInterval(() => {
-            setProgress(prev => {
-                if (prev >= 100) {
-                    clearInterval(interval);
-                    setTimeout(() => onComplete(), 1500);
-                    return 100;
-                }
-                return prev + 1;
-            });
+            setProgress(prev => Math.min(prev + 1, 100));
         }, 40);
         return () => clearInterval(interval);
-    }, [onComplete]);
+    }, [progress, onComplete]);
 
-    // SVG parameters for the semi-circle
+    // SVG parameters for the semi-circle (padded viewBox so round end-caps & glow aren't clipped)
     const radius = 90;
     const circumference = Math.PI * radius;
     const dashOffset = circumference - (progress / 100) * circumference;
@@ -280,14 +285,14 @@ const LoveMeterStep = ({ onComplete }: { onComplete: () => void }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="flex flex-col items-center justify-center space-y-12 w-full max-w-lg px-6 relative z-10"
+            className="flex flex-col items-center justify-center w-full max-w-lg px-6 relative z-10"
         >
-            <div className="relative w-full aspect-[2/1] flex flex-col items-center justify-end overflow-hidden">
+            <div className="relative w-full aspect-[220/124]">
                 {/* SVG Gauge */}
-                <svg viewBox="0 0 200 100" className="w-full h-full absolute top-0 overflow-visible">
+                <svg viewBox="0 0 220 124" className="w-full h-full absolute inset-0 overflow-visible">
                     {/* Background Path (Gray) */}
                     <path
-                        d="M 10,100 A 90,90 0 0 1 190,100"
+                        d="M 20,108 A 90,90 0 0 1 200,108"
                         fill="none"
                         stroke="rgba(255,255,255,0.05)"
                         strokeWidth="12"
@@ -295,7 +300,7 @@ const LoveMeterStep = ({ onComplete }: { onComplete: () => void }) => {
                     />
                     {/* Progress Path (Red) */}
                     <motion.path
-                        d="M 10,100 A 90,90 0 0 1 190,100"
+                        d="M 20,108 A 90,90 0 0 1 200,108"
                         fill="none"
                         stroke="url(#loveGradient)"
                         strokeWidth="12"
@@ -313,26 +318,20 @@ const LoveMeterStep = ({ onComplete }: { onComplete: () => void }) => {
                     </defs>
                 </svg>
 
-                <div className="z-10 flex flex-col items-center pb-4">
+                <div className="z-10 absolute inset-x-0 bottom-[12%] flex flex-col items-center">
                     <motion.div
                         animate={{ scale: [1, 1.1, 1] }}
                         transition={{ repeat: Infinity, duration: 2 }}
                     >
-                        <Heart className="w-16 h-16 text-red-500 fill-red-500 mb-2" />
+                        <Heart className="w-7 h-7 sm:w-12 sm:h-12 md:w-14 md:h-14 text-red-500 fill-red-500 mb-1 sm:mb-2" />
                     </motion.div>
-                    <div className="text-6xl font-black text-white font-mono tracking-tighter">
-                        {progress}<span className="text-red-400 text-3xl">%</span>
+                    <div className="text-3xl sm:text-5xl md:text-6xl font-black text-white font-mono tracking-tighter leading-none">
+                        {progress}<span className="text-red-400 text-lg sm:text-2xl md:text-3xl">%</span>
                     </div>
-                    <span className="text-2xl text-white/60 font-playfair italic mt-2 tracking-widest">Love Intensity</span>
+                    <span className="text-xs sm:text-lg md:text-2xl text-white/60 font-playfair italic mt-1 sm:mt-2 tracking-widest">
+                        Love Intensity
+                    </span>
                 </div>
-            </div>
-
-            {/* Progress Bar for consistency */}
-            <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden border border-white/5">
-                <motion.div
-                    className="h-full bg-gradient-to-r from-red-500 to-pink-500"
-                    animate={{ width: `${progress}%` }}
-                />
             </div>
         </motion.div>
     );
@@ -340,7 +339,7 @@ const LoveMeterStep = ({ onComplete }: { onComplete: () => void }) => {
 
 // --- Step 4: Typewriter ---
 const TypewriterStep = ({ onComplete }: { onComplete: () => void }) => {
-    const text = "I Love You So Much!";
+    const text = "Sedikit Momen Tentang Kita";
     const [displayedText, setDisplayedText] = useState("");
     const [isDeleting, setIsDeleting] = useState(false);
 
@@ -349,32 +348,51 @@ const TypewriterStep = ({ onComplete }: { onComplete: () => void }) => {
         if (!isDeleting && displayedText !== text) {
             timer = setTimeout(() => {
                 setDisplayedText(text.slice(0, displayedText.length + 1));
-            }, 150);
+            }, 120);
         } else if (!isDeleting && displayedText === text) {
             timer = setTimeout(() => setIsDeleting(true), 2500);
         } else if (isDeleting && displayedText !== "") {
             timer = setTimeout(() => {
                 setDisplayedText(text.slice(0, displayedText.length - 1));
-            }, 80);
+            }, 60);
         } else if (isDeleting && displayedText === "") {
             onComplete();
         }
         return () => clearTimeout(timer);
     }, [displayedText, isDeleting, onComplete, text]);
 
+    const isComplete = !isDeleting && displayedText === text;
+
     return (
         <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, filter: 'blur(20px)' }}
-            className="flex items-center justify-center p-8 relative z-10"
+            className="flex flex-col items-center justify-center p-6 sm:p-8 relative z-10 w-full"
         >
-            <h1 className="text-5xl sm:text-8xl font-playfair text-white text-center leading-tight">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-playfair text-white text-center leading-tight max-w-6xl">
                 {displayedText}
+                <AnimatePresence>
+                    {isComplete && (
+                        <motion.span
+                            initial={{ opacity: 0, scale: 0.7 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.7 }}
+                            transition={{ duration: 0.4 }}
+                            className="inline-flex items-center ml-2.5 sm:ml-3 align-middle -translate-y-0.5 sm:-translate-y-1"
+                        >
+                            <Heart
+                                className="w-7 h-7 sm:w-11 sm:h-11 lg:w-12 lg:h-12 text-white/85"
+                                strokeWidth={1.5}
+                                fill="none"
+                            />
+                        </motion.span>
+                    )}
+                </AnimatePresence>
                 <motion.span
                     animate={{ opacity: [0, 1, 0] }}
                     transition={{ repeat: Infinity, duration: 0.8 }}
-                    className="inline-block w-2 sm:w-4 h-12 sm:h-20 bg-red-500 ml-2 align-middle"
+                    className="inline-block w-1.5 sm:w-2.5 h-8 sm:h-12 lg:h-14 bg-red-500 ml-2 align-middle"
                 />
             </h1>
         </motion.div>

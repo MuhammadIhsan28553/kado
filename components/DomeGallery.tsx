@@ -303,7 +303,6 @@ export default function DomeGallery({
 
     let rafId: number;
     const rotate = () => {
-      // Don't rotate if dragging or if an image is opened
       if (!draggingRef.current && !focusedElRef.current && !openingRef.current) {
         rotationRef.current.y = wrapAngleSigned(rotationRef.current.y + autoRotationSpeed);
         applyTransform(rotationRef.current.x, rotationRef.current.y);
@@ -525,7 +524,7 @@ export default function DomeGallery({
         if (isMobile) {
           (label as HTMLElement).style.transform = (label as HTMLElement).classList.contains('label-left') ? 'translateY(-20px)' : 'translateY(20px)';
         } else {
-          (label as HTMLElement).style.transform = (label as HTMLElement).classList.contains('label-left') ? 'translateX(-20px)' : 'translateX(20px)';
+          (label as HTMLElement).style.transform = (label as HTMLElement).classList.contains('label-left') ? 'translateY(-50%) translateX(-20px)' : 'translateY(-50%) translateX(20px)';
         }
         setTimeout(() => label.remove(), enlargeTransitionMs);
       });
@@ -703,24 +702,25 @@ export default function DomeGallery({
       overlay.addEventListener('transitionend', onFirstEnd);
     }
 
-    // Add romantic labels
+    // Add side labels
     const labelLeft = document.createElement('div');
     labelLeft.className = 'romantic-label label-left font-playfair';
-    labelLeft.innerText = 'My';
+    labelLeft.innerText = 'Our';
 
     const labelRight = document.createElement('div');
     labelRight.className = 'romantic-label label-right font-playfair';
-    labelRight.innerText = 'Everything';
+    labelRight.innerText = 'Moments';
 
     viewerRef.current?.appendChild(labelLeft);
     viewerRef.current?.appendChild(labelRight);
 
     const checkAndShowLabels = () => {
       if (rootRef.current?.getAttribute('data-enlarging') === 'true') {
+        const isMobile = window.innerWidth <= 768;
         labelLeft.style.opacity = '1';
-        labelLeft.style.transform = 'translate(0, 0)';
+        labelLeft.style.transform = isMobile ? 'translate(0, 0)' : 'translateY(-50%) translateX(0)';
         labelRight.style.opacity = '1';
-        labelRight.style.transform = 'translate(0, 0)';
+        labelRight.style.transform = isMobile ? 'translate(0, 0)' : 'translateY(-50%) translateX(0)';
       } else {
         labelLeft.remove();
         labelRight.remove();
@@ -797,16 +797,16 @@ export default function DomeGallery({
       }
     }
     
-    // body.dg-scroll-lock {
-    //   position: fixed !important;
-    //   top: 0;
-    //   left: 0;
-    //   width: 100% !important;
-    //   height: 100% !important;
-    //   overflow: hidden !important;
-    //   touch-action: none !important;
-    //   overscroll-behavior: contain !important;
-    // }
+    /* body.dg-scroll-lock {
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      width: 100% !important;
+      height: 100% !important;
+      overflow: hidden !important;
+      touch-action: none !important;
+      overscroll-behavior: contain !important;
+    } */
     .item__image {
       position: absolute;
       inset: 10px;
@@ -831,7 +831,7 @@ export default function DomeGallery({
       top: 50%;
       transform: translateY(-50%);
       color: white;
-      font-size: 3rem;
+      font-size: clamp(2rem, 3.5vw, 3rem);
       opacity: 0;
       transition: all 500ms ease-out;
       z-index: 40;
